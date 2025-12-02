@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View, ScrollView, TextInput, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, View, ScrollView, TextInput, TouchableOpacity, Platform } from 'react-native';
+import DateTimePicker from '@react-native-community/datetimepicker';
 
 interface Product {
   nombre: string;
@@ -7,8 +8,8 @@ interface Product {
   proveedor: string;
   precioCompra: string;
   precioVenta: string;
-  fechaCompra: string;
-  fechaCaducidad: string;
+  fechaCompra: Date;
+  fechaCaducidad: Date;
   codigoBarras: string;
   cantidadStock: number;
 }
@@ -20,11 +21,35 @@ export default function App() {
     proveedor: '',
     precioCompra: '',
     precioVenta: '',
-    fechaCompra: '',
-    fechaCaducidad: '',
+    fechaCompra: new Date(),
+    fechaCaducidad: new Date(),
     codigoBarras: '',
     cantidadStock: 0
   });
+  const [showFechaCompraPicker, setShowFechaCompraPicker] = useState(false);
+  const [showFechaCaducidadPicker, setShowFechaCaducidadPicker] = useState(false);
+
+  const formatearFecha = (date) => {
+    return date.toLocaleDateString('es-MX', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  };
+
+  const onChangeFechaCompra = (event, selectedDate) => {
+    setShowFechaCompraPicker(Platform.OS === 'ios');
+    if (selectedDate) {
+      setProduct(value => ({ ...value, fechaCompra: selectedDate }) );
+    }
+  };
+
+  const onChangeFechaCaducidad = (event, selectedDate) => {
+    setShowFechaCaducidadPicker(Platform.OS === 'ios');
+    if (selectedDate) {
+      setProduct(value => ({ ...value, fechaCaducidad: selectedDate }) );
+    }
+  };
 
   return (
     <ScrollView style={styles.content}>
@@ -77,22 +102,56 @@ export default function App() {
             />
           </View>
         </View>
+
         <Text style={styles.label}>Fecha de Compra:</Text>
-        <TextInput
+        <TouchableOpacity
+          onPress={() => setShowFechaCompraPicker(true)}
+          style={styles.input}
+        >
+          <Text>{formatearFecha(product.fechaCompra)}</Text>
+        </TouchableOpacity>
+
+        {showFechaCompraPicker && (
+          <DateTimePicker 
+            value={product.fechaCompra}
+            mode='date'
+            display='default'
+            onChange={onChangeFechaCompra}
+          />
+        )}
+        {/*<TextInput
           style={styles.input}
           value={product.fechaCompra}
           onChangeText={(value) => setProduct(prev => ({ ...prev, fechaCompra: value }))}
           placeholder="YYYY-MM-DD"
           placeholderTextColor="#9ca3af"
-        />
+        />*/}
+
         <Text style={styles.label}>Fecha de Caducidad:</Text>
-        <TextInput
+        <TouchableOpacity
+          onPress={() => setShowFechaCaducidadPicker(true)}
+          style={styles.input}
+        >
+          <Text>{formatearFecha(product.fechaCaducidad)}</Text>
+        </TouchableOpacity>
+
+        {showFechaCaducidadPicker && (
+          <DateTimePicker 
+            value={product.fechaCaducidad}
+            mode='date'
+            display='default'
+            onChange={onChangeFechaCaducidad}
+            minimumDate={product.fechaCompra}
+          />
+        )}
+        {/*<TextInput
           style={styles.input}
           value={product.fechaCaducidad}
           onChangeText={(value) => setProduct(prev => ({ ...prev, fechaCaducidad: value }))}
           placeholder="YYYY-MM-DD"
           placeholderTextColor="#9ca3af"
-        />
+        />*/}
+
         <Text style={styles.label}>Código de Barras:</Text>
         <View style={styles.barcodeContainer}>
           <TextInput
